@@ -102,6 +102,19 @@ export function HostScreen() {
     }
   };
 
+  // CLEAR ONLY FISTS OF APPROVAL
+  const clearFists = async () => {
+    await update(ref(db, "counts"), { fist: 0 });
+
+    const snap = await get(ref(db, "slotStates"));
+    if (!snap.exists()) return;
+
+    const allSlots = snap.val();
+    for (const name in allSlots) {
+      await update(ref(db, `slotStates/${name}`), { fist: false });
+    }
+  };
+
   // NEXT PERSON LOGIC
   const handleNextPerson = async () => {
     const shakyHands = queues.shakyHands || [];
@@ -188,6 +201,14 @@ export function HostScreen() {
 
       <button className="clear-all-btn" onClick={clearAllQueues}>
         Clear all queues
+      </button>
+
+      <button className="clear-all-btn" onClick={clearFists}>
+        Clear fists
+      </button>
+      
+      <button className="clear-all-btn" onClick={() => clearQueue("shakyHands")}>
+        Clear shaky hands
       </button>
     </div>
   );
